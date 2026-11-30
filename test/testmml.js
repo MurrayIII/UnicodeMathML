@@ -1709,6 +1709,8 @@ const mathDictation = [
     'b all over c + d= 0',
     'x equals a + b all over c + d equals 0',
     'a sub b sup c + a sub e sup 2 = 0',
+    '3 cubic centimeters',
+    '3 millimeters per second',
 ];
 
 const unicodeMathDictation = [
@@ -1748,6 +1750,8 @@ const unicodeMathDictation = [
     '𝑏/(𝑐+𝑑)=0',                                            // 33
     '𝑥=(𝑎+𝑏)/(𝑐+𝑑)=0',                                      // 34
     '𝑎_𝑏^𝑐+𝑎ₑ²=0',                                          // 35
+    '3ⓤ𝑐𝑚³',                                               // 36
+    '3ⓤ(𝑚𝑚/𝑠)',                                           // 37
 ];
 
 function testDictation() {
