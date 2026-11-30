@@ -575,6 +575,7 @@ const unitSpeechStrings1 = {
 	'km/h': 'kilometer per hour',
 	'm/s': 'meter per second',
 	'psi': 'pound per square inch',
+	'°C': 'degree celsius',
 }
 
 const functions = {

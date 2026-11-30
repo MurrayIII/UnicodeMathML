@@ -252,6 +252,64 @@ const lexiconEn1 = {	// English Pass-1 lexicon
 }
 const keysEn1 = Object.keys(lexiconEn1);
 
+const unitDictationStrings = {
+	'atmospheres': 'atm',
+	'bars': 'bars',
+	'calories': 'cal',
+	'centimeters': 'cm',
+	'cubic': '³',
+	'days': 'd',
+	'degree celsius': '°C',
+	'degrees celsius': '°C',
+	'degrees fahrenheit': '°F',
+	'feet': 'ft',
+	'fluid ounces': 'oz',
+	'foot': 'ft',
+	'gallons': 'gal',
+	'grams': 'g',
+	'hours': 'h',
+	'inch': 'in',
+	'inches': 'in',
+	'joules': 'J',
+	'kelvins': 'K',
+	'kilograms': 'kg',
+	'kilojoules': 'kJ',
+	'kilometer': 'km',
+	'kilometers': 'km',
+	'kilopascals': 'kPa',
+	'kilowatt-hours': 'kWh',
+	'kilowatts': 'kW',
+	'liters': 'L',
+	'meter': 'm',
+	'meters': 'm',
+	'metric tons': 't',
+	'microns': 'μm',
+	'microseconds': 'μs',
+	'miles per hour': 'mph',
+	'miles': 'mi',
+	'milligrams': 'mg',
+	'milliliters': 'mL',
+	'millimeters': 'mm',
+	'milliseconds': 'ms',
+	'minutes': 'min',
+	'nanometers': 'mm',
+	'nanoseconds': 'ns',
+	'ounces': 'oz',
+	'pascals': 'Pa',
+	'per hour': '⒫h',
+	'per second': '⒫s',
+	'picoseconds': 'ps',
+	'pints': 'pt',
+	'pound per square inch': 'psi',
+	'pounds': 'lb',
+	'pounds per square inch': 'psi',
+	'quarts': 'qt',
+	'seconds': 's',
+	'square': '²',
+	'yards': 'y',
+}
+const keysUnit = Object.keys(unitDictationStrings)
+
 function resolveDW(dictation, keys) {
 	// Get longest lexiconEn match
 	let cchWord = 0
@@ -307,7 +365,7 @@ function resolveDW(dictation, keys) {
 		}
 	}
 	//console.log("Longest match key = " + matchKey);
-	return matchKey;
+	return dictation.startsWith(matchKey) ? matchKey : ''
 }
 
 function isAsciiDigit(ch) { return /[0-9]/.test(ch); }
@@ -640,9 +698,46 @@ function dictationToUnicodeMath(dictation) {
 					continue;
 				}
 				continue;
-			}
-			if (isAsciiDigit(ch2) && chPrev == 't' && ch == 'h') {
-				continue;					// E.g., delete "th" in "4th"
+			} else {
+				// Check for units like mm, m/s, cm²
+				key = resolveDW(dictation.substring(i - 1), keysUnit)
+				if (key != '') {
+					var unicodeMath = unitDictationStrings[key];
+					let iRem = i - 1 + key.length;
+					let iUnit = i - 1
+					let k = unicodeMath.lastIndexOf('/')
+					i += key.length - 1
+
+					if (k == -1) {
+						// Look ahead for e.g., 'per second'
+						while (dictation[i] == ' ')
+							i++
+						if (isAsciiAlphabetic(dictation[i]) && isAsciiAlphabetic(dictation[i + 1])) {
+							key = resolveDW(dictation.substring(i), keysUnit)
+							if (key != '') {
+								let uniMath = unitDictationStrings[key]
+								if (uniMath[0] == '⒫') {
+									// E.g., concatenate '/s' for 'per second'
+									unicodeMath += '/' + uniMath.substring(1)
+									k = 0	// Need parens
+									iRem += key.length + 1
+								} else if (unicodeMath[0] == '²' || unicodeMath[0] == '³') {
+									unicodeMath = uniMath + unicodeMath
+									iRem += key.length + 1
+								}
+							}
+						}
+					}
+					if (k != -1)
+						unicodeMath = '(' + unicodeMath + ')'
+					dictation = dictation.substring(0, iUnit) + 'ⓤ' +
+						unicodeMath + dictation.substring(iRem);
+					i = iRem
+					ch = 0;					// To set chPrev = 0
+					continue
+				}
+				if (isAsciiDigit(ch2) && chPrev == 't' && ch == 'h')
+					continue;				// E.g., delete "th" in "4th"
 			}
 		}	// (isLcAscii(ch) && isLcAscii(chPrev))
 
